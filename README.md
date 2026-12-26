@@ -1,111 +1,123 @@
-# FaceAuth AI Login System
+# FaceGate — Face Verification Platform (v2)
 
-FaceAuth is a capstone project that provides end-to-end face registration and login with a machine learning pipeline and a Streamlit interface.
+> *An API-first face verification platform with anti-spoofing, encrypted biometric storage, audit logs, and a benchmarked recognition pipeline.*
 
-## Project Scope
+Built as a full ground-up rebuild of the original v1 Streamlit/KNN capstone (archived under [`legacy/`](legacy/)), addressing every security, evaluation, and architecture flaw by design.
 
-- Register users by capturing face images.
-- Train a classifier on extracted face features.
-- Authenticate users from live webcam frames.
-- Accept or deny access using a confidence threshold.
+## Architecture
 
-## Folder Structure
+```mermaid
+flowchart LR
+    B[Browser: Next.js] -->|HTTPS / proxy| A[FastAPI]
+    A --> AUTH[Auth & Sessions]
+    A --> FACE[Face Pipeline]
+    A --> ADM[Admin & Audit]
+    FACE --> M[ONNX: YuNet + SFace + MiniFASNet]
+    AUTH --> R[(Redis)]
+    AUTH --> P[(PostgreSQL)]
+    FACE --> P
+    ADM --> P
+```
 
-face-auth-system/
+See [docs/architecture.md](docs/architecture.md), [docs/threat-model.md](docs/threat-model.md), and [docs/decisions.md](docs/decisions.md) for details.
 
-- app/
-  - main.py
-  - pages/login.py
-  - pages/register.py
-  - utils.py
-- data/
-  - raw/
-  - processed/
-- models/
-- src/
-  - data_collection.py
-  - preprocessing.py
-  - feature_engineering.py
-  - train.py
-  - evaluate.py
-  - predict.py
-- tests/
-  - test_pipeline.py
-- notebooks/
-  - exploration.ipynb
-- config.py
-- requirements.txt
-- REPORT.md
+## v1 → v2 Benchmark Results
 
-## Setup
+Evaluated on the same local 5-identity dataset (100 images, identical YuNet crops and enrollment/probe splits). No raw images, names, or embeddings are committed to Git.
 
-1. Create and activate a virtual environment.
-2. Install dependencies:
+| Metric | v1 (64×64 raw pixels) | v2 (YuNet + SFace 128-D) |
+|---|---:|---:|
+| Valid face detections | 94 / 100 (Haar) | **100 / 100 (YuNet)** |
+| Equal Error Rate (EER) | 18.17% | **1.50%** |
+| FAR @ default threshold `0.363` | — | **0.00%** |
+| FRR @ default threshold `0.363` | — | **1.33%** |
+| CPU Latency p50 / p95 | — | **28.45 ms / 36.85 ms** |
+| Passive + Active Liveness | None | MiniFASNetV2 + head-turn challenge |
+| Biometric Storage | Plaintext `.pkl` | AES-256-GCM bound to `user_id` |
 
-pip install -r requirements.txt
+> **Honest note:** 5 identities is small (4 web sets, 1 live set). Run `ml/evaluation/benchmark.py` on a larger multi-session dataset (e.g. LFW) and `ml/evaluation/liveness_eval.py` on consented print/replay videos before citing production-scale metrics.
 
-## Run Application
+## Key Features
 
-Run from project root:
+- **Consent-first sign up** with Argon2id fallback password
+- **Guided 3-pose enrollment** (front, left, right) directly from the browser webcam
+- **1:1 face login** with non-enumerating one-time head-turn challenges
+- **Layered anti-spoofing:** MiniFASNetV2 passive classifier + active movement check + cross-frame identity consistency
+- **Privacy vault:** raw images are never stored; templates are AES-256-GCM encrypted and deletable in one click
+- **Security hardening:** HTTP-only sessions, double-submit CSRF tokens, recent-auth check for enrollment changes, server-side rate limiting, lockouts, structured JSON logging with secret redaction
+- **Threshold Lab UI:** interactive FAR/FRR curve explorer comparing v1 vs v2
+- **Admin Dashboard:** users, attempts, spoof rejections, lockouts, latency p50/p95, and audit trail
 
-streamlit run app/main.py
+## Quick Start
 
-## ML Pipeline Commands
+### 1. Download permissive-license ONNX models
 
-Train model:
+```bash
+python ml/models/download_models.py
+```
 
-python src/train.py
+Models downloaded into `ml/models/` (gitignored) and verified against `ml/models/checksums.json`:
+- `face_detection_yunet_2023mar.onnx` (MIT)
+- `face_recognition_sface_2021dec.onnx` (Apache 2.0)
+- `minifasnet_v2.onnx` (Apache 2.0)
 
-Evaluate model:
+### 2. Configure environment
 
-python src/evaluate.py
+```bash
+cp .env.example .env
+python -c "import base64, os; print(base64.b64encode(os.urandom(32)).decode())"
+```
 
-Run baseline tests:
+Paste the generated value into `TEMPLATE_ENCRYPTION_KEY` in `.env`.
 
-python -m unittest tests/test_pipeline.py
+### 3. Run with Docker Compose (one command)
 
-## Features Implemented
+```bash
+docker compose -f infra/docker-compose.yml up --build
+```
 
-- Registration page with auto-capture.
-- Login page with webcam-based authentication flow.
-- Face detection and preprocessing with OpenCV.
-- KNN-based classification with saved model and label encoder.
-- Quality checks for low-quality registration frames.
-- Confidence gating to reduce false positive authentication.
+- Web App: `http://localhost:3000`
+- FastAPI Docs: `http://localhost:8000/docs`
+- Health Check: `http://localhost:8000/health`
 
-## Screenshots
+### 4. Local Development (without Docker)
 
-### Home
+**API:**
+```bash
+cd apps/api
+pip install -e ".[dev]"
+alembic upgrade head
+uvicorn app.main:app --reload
+```
 
-![Home](data/screenshots/Home.png)
+**Web:**
+```bash
+cd apps/web
+npm install
+npm run dev
+```
 
-### Registration
+## Testing & Evaluation
 
-![Register Start](data/screenshots/Register-start.png)
-![Register Webcam Open](data/screenshots/Register-clear-capture.png)
-![Register Low Quality Warning](data/screenshots/Register-unclear-capture.png)
-![Register Duplicate Username Warning](data/screenshots/Register-username.png)
-![Register Train Model](data/screenshots/Register-train.png)
-![Register Check Quality](data/screenshots/Register-check-quality.png)
+```bash
+# Backend checks
+cd apps/api && ruff check app tests && mypy app && pytest -q
 
-### Login
+# Frontend checks
+cd apps/web && npm run typecheck && npm run build
 
-![Login Start](data/screenshots/Login-start.png)
-![Login Webcam Open](data/screenshots/Login-webcam-open.png)
-![Login Scanning](data/screenshots/Login-scanning.png)
-![Login Success](data/screenshots/Login-success.png)
-![Login Failed](data/screenshots/Login-failed.png)
+# Benchmark v2 vs v1 (local dataset)
+python ml/evaluation/benchmark.py --data-dir data/raw --out ml/evaluation/reports/local_benchmark.json
 
-## Deliverables Checklist
+# Passive anti-spoofing APCER / BPCER evaluation
+python ml/evaluation/liveness_eval.py --data-dir data/spoof_eval
+```
 
-- Working registration and login application.
-- Machine learning training and evaluation pipeline.
-- Configuration and shared project contract.
-- Report document in REPORT.md.
-- Baseline automated tests.
+## Privacy & Git History Notice
 
-## Notes
+The legacy v1 prototype previously tracked `models/*.pkl` and `data/screenshots/*.png`. Those files have been untracked and ignored. Follow [docs/git-history-cleanup.md](docs/git-history-cleanup.md) to purge them from past Git commits.
 
-- Keep dataset images out of source control.
-- Better recognition requires diverse registration images, not repeated duplicates.
-- Threshold values and quality settings are maintained in config.py.
+## Known Limitations
+
+- Single-camera liveness (MiniFASNetV2 + head turn) deters casual printed photos and screen replays, **not** injected virtual-camera video or real-time deepfakes.
+- Not bank-grade security or ISO/IEC 30107-3 certified. Use alongside password/passkey fallback.

@@ -1,6 +1,52 @@
-# add git data/row to git ignore because sequrity and privacy essue
-src/data/row
-venv
-# add raw face captures to git ignore because security and privacy issues
-data/raw/
-__pycache__
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/.turbo/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Privacy & biometric artifacts (never commit)
+/data/raw/
+/data/processed/
+/data/screenshots/
+/models/
+*.pkl
+*.joblib
+*.onnx
+!ml/models/checksums.json
+
+# Databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Evaluation local outputs containing personal runs
+ml/evaluation/reports/local_*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
