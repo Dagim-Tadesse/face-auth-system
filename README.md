@@ -73,10 +73,10 @@ Paste the generated value into `TEMPLATE_ENCRYPTION_KEY` in `.env`.
 ### 3. Run with Docker Compose (one command)
 
 ```bash
-docker compose -f infra/docker-compose.yml up --build
+docker compose --env-file .env -f infra/docker-compose.yml up --build
 ```
 
-- Web App: `http://localhost:3000`
+- Web App: `http://localhost:3000` (or `http://localhost:$WEB_PORT` if `3000` is occupied)
 - FastAPI Docs: `http://localhost:8000/docs`
 - Health Check: `http://localhost:8000/health`
 
