@@ -2,7 +2,18 @@
 
 > *An API-first face verification platform with anti-spoofing, encrypted biometric storage, audit logs, and a benchmarked recognition pipeline.*
 
-**Live Demo:** [facegate-six.vercel.app](https://facegate-six.vercel.app) · **API Docs:** [facegate-api-sp82.onrender.com/docs](https://facegate-api-sp82.onrender.com/docs) · **Health:** [facegate-api-sp82.onrender.com/health](https://facegate-api-sp82.onrender.com/health)
+[![Web on Vercel](https://img.shields.io/badge/Web-Vercel-000000?logo=vercel&logoColor=white)](https://facegate-six.vercel.app)
+[![API on Render](https://img.shields.io/badge/API-Render-46E3B7?logo=render&logoColor=000000)](https://facegate-api-sp82.onrender.com/docs)
+[![CI](https://github.com/Dagim-Tadesse/face-auth-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Dagim-Tadesse/face-auth-system/actions/workflows/ci.yml)
+
+| Service | Live Link |
+|---|---|
+| **Web App (Next.js on Vercel)** | https://facegate-six.vercel.app |
+| **Threshold Lab (FAR/FRR Curves)** | https://facegate-six.vercel.app/benchmark |
+| **API Docs (FastAPI on Render)** | https://facegate-api-sp82.onrender.com/docs |
+| **API Health Check** | https://facegate-api-sp82.onrender.com/health |
+
+*(Note: the Render free-tier API sleeps after ~15 minutes idle, so the first request may take ~30–50 s to wake up.)*
 
 Built as a full ground-up rebuild of the original v1 Streamlit/KNN capstone (archived under [`legacy/`](legacy/)), addressing every security, evaluation, and architecture flaw by design.
 
@@ -117,7 +128,7 @@ python ml/evaluation/liveness_eval.py --data-dir data/spoof_eval
 
 ## Privacy & Git History Notice
 
-The legacy v1 prototype previously tracked `models/*.pkl` and `data/screenshots/*.png`. Those files have been untracked and ignored. Follow [docs/git-history-cleanup.md](docs/git-history-cleanup.md) to purge them from past Git commits.
+The legacy v1 prototype previously tracked `models/*.pkl`, `data/screenshots/*.png`, and older raw face-photo folders. **Resolved:** all 6 branches were rewritten with `git-filter-repo` (0 image, `.pkl`, `.onnx`, or `.db` files remain in history), and those paths are strictly ignored in `.gitignore`. See [docs/git-history-cleanup.md](docs/git-history-cleanup.md) for the exact audit and cleanup procedure used.
 
 ## Known Limitations
 
