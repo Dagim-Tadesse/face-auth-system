@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: facegate-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infra/Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ALLOW_MEMORY_FALLBACK
+        value: "true" # set "false" once you attach a Redis URL (e.g. Upstash)
+      - key: CORS_ORIGINS
+        value: https://facegate-dagimtadesse25-1670s-projects.vercel.app
+      - key: DATABASE_URL
+        fromDatabase:
+          name: facegate-db
+          property: connectionString
+      - key: TEMPLATE_ENCRYPTION_KEY
+        generateValue: false
+        sync: false # paste base64 32-byte key in Render dashboard
+      - key: REDIS_URL
+        sync: false # optional: paste Upstash Redis TLS URL (rediss://...)
+
+databases:
+  - name: facegate-db
+    plan: free
+    databaseName: facegate
+    user: facegate

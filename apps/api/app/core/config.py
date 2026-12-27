@@ -121,6 +121,16 @@ class Settings(BaseSettings):
             raise ValueError(f"app_env must be one of {sorted(allowed)}")
         return val
 
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        # Cloud hosts (Render, Railway, Neon, Supabase) emit postgres:// or postgresql://
+        if v.startswith("postgres://"):
+            return "postgresql+psycopg://" + v[len("postgres://") :]
+        if v.startswith("postgresql://"):
+            return "postgresql+psycopg://" + v[len("postgresql://") :]
+        return v
+
     def resolved_encryption_key(self) -> bytes:
         """Return 32-byte AES-256 key. Refuses ephemeral key in production."""
         if self.template_encryption_key:
