@@ -2,6 +2,8 @@
 
 > *An API-first face verification platform with anti-spoofing, encrypted biometric storage, audit logs, and a benchmarked recognition pipeline.*
 
+**Live Demo:** [facegate-six.vercel.app](https://facegate-six.vercel.app) · **API Docs:** [facegate-api-sp82.onrender.com/docs](https://facegate-api-sp82.onrender.com/docs) · **Health:** [facegate-api-sp82.onrender.com/health](https://facegate-api-sp82.onrender.com/health)
+
 Built as a full ground-up rebuild of the original v1 Streamlit/KNN capstone (archived under [`legacy/`](legacy/)), addressing every security, evaluation, and architecture flaw by design.
 
 ## Architecture
