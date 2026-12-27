@@ -12,18 +12,17 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: ALLOW_MEMORY_FALLBACK
-        value: "true" # set "false" once you attach a Redis URL (e.g. Upstash)
+        value: "true" # switch to "false" after adding an Upstash REDIS_URL in Render dashboard
       - key: CORS_ORIGINS
         value: https://facegate-six.vercel.app,https://facegate-dagimtadesse25-1670s-projects.vercel.app
       - key: DATABASE_URL
         fromDatabase:
           name: facegate-db
           property: connectionString
-      - key: TEMPLATE_ENCRYPTION_KEY
-        generateValue: false
-        sync: false # paste base64 32-byte key in Render dashboard
       - key: REDIS_URL
-        sync: false # optional: paste Upstash Redis TLS URL (rediss://...)
+        value: "" # optional: replace with Upstash rediss:// URL in Render dashboard
+      - key: TEMPLATE_ENCRYPTION_KEY
+        sync: false # paste base64 32-byte key from your local .env
 
 databases:
   - name: facegate-db

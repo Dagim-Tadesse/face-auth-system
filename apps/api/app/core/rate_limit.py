@@ -32,6 +32,12 @@ class EphemeralStore:
             return self._redis
         if self._redis_failed:
             return None
+        if not self._redis_url or not self._redis_url.strip():
+            if not self._allow_memory_fallback:
+                raise RuntimeError("REDIS_URL is required when memory fallback is disabled")
+            logger.warning("REDIS_URL not configured; using in-memory store")
+            self._redis_failed = True
+            return None
         try:
             client = Redis.from_url(
                 self._redis_url, decode_responses=True, socket_connect_timeout=1.5
@@ -39,11 +45,11 @@ class EphemeralStore:
             await client.ping()
             self._redis = client
             return client
-        except (RedisError, OSError) as exc:
+        except (RedisError, OSError, ValueError) as exc:
             if not self._allow_memory_fallback:
                 raise RuntimeError("Redis unavailable and memory fallback disabled") from exc
             logger.warning(
-                "Redis unavailable; using in-memory store for dev/tests",
+                "Redis unavailable; using in-memory store",
                 extra={"fields": {"error": str(exc)}},
             )
             self._redis_failed = True
