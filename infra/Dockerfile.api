@@ -16,6 +16,9 @@ RUN pip install --upgrade pip && pip install .
 COPY apps/api/ ./
 COPY ml/ /workspace/ml/
 
+# Download and SHA-256-verify permissive ONNX models when building from a clean Git checkout
+RUN python /workspace/ml/models/download_models.py
+
 # Create non-root runtime user
 RUN useradd --create-home --shell /bin/bash facegate && chown -R facegate:facegate /workspace
 USER facegate
@@ -24,4 +27,4 @@ ENV MODELS_DIR=/workspace/ml/models
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
